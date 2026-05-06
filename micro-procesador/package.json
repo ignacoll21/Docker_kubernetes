@@ -1,0 +1,9 @@
+{
+  "name": "micro-procesador",
+  "version": "1.0.0",
+  "description": "Procesador de tickets",
+  "main": "app.js",
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
