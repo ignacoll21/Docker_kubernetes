@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema de Facturación K8s</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f7f6; }
+        .card { border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        pre { background: #212529; color: #00ff00; padding: 15px; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card p-4">
+                    <h3 class="text-primary text-center mb-4">Nueva Factura</h3>
+                    <div class="mb-3">
+                        <label class="form-label">Cliente:</label>
+                        <input type="text" id="cli" class="form-control" value="Ignacio Hernandez">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Producto:</label>
+                        <input type="text" id="prod" class="form-control" value="Laptop Gamer">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Precio ($):</label>
+                        <input type="number" id="prec" class="form-control" value="15000">
+                    </div>
+                    <button class="btn btn-primary w-100 fw-bold" onclick="vender()">Generar y Validar</button>
+                    
+                    <div id="resDiv" class="mt-4" style="display:none;">
+                        <h6>Respuesta del Procesador:</h6>
+                        <pre id="resultado"></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        async function vender() {
+            const res = await fetch('/vender', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    cliente: document.getElementById('cli').value,
+                    producto: document.getElementById('prod').value,
+                    precio: document.getElementById('prec').value
+                })
+            });
+            const data = await res.json();
+            document.getElementById('resDiv').style.display = 'block';
+            document.getElementById('resultado').innerText = JSON.stringify(data, null, 2);
+        }
+    </script>
+</body>
+</html>

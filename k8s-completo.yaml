@@ -1,43 +1,8 @@
-# --- MICROSERVICIO 1 (FACTURACIÓN) ---
+# DEPLOYMENT Y SERVICE PARA PROCESADOR
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: facturacion-deploy
-spec:
-  replicas: 1
-  selector:
-    matchLabels:
-      app: facturacion
-  template:
-    metadata:
-      labels:
-        app: facturacion
-    spec:
-      containers:
-      - name: facturacion-api
-        image: mariopadilla/facturacion-node:v1
-        imagePullPolicy: Never
-        ports:
-        - containerPort: 80
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: facturacion-service
-spec:
-  type: LoadBalancer
-  ports:
-  - port: 80
-    targetPort: 80
-  selector:
-    app: facturacion
-
----
-# --- MICROSERVICIO 2 (PROCESADOR) ---
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: procesador-deploy
+  name: procesador-deployment
 spec:
   replicas: 1
   selector:
@@ -49,20 +14,40 @@ spec:
         app: procesador
     spec:
       containers:
-      - name: procesador-node
+      - name: procesador
         image: mariopadilla/procesador-node:v1
-        imagePullPolicy: Never
         ports:
-        - containerPort: 5000
+        - containerPort: 3000
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: procesador-service
+  name: procesador-service # ESTE NOMBRE ES EL QUE USA AXIOS ARRIBA
 spec:
-  type: ClusterIP
-  ports:
-  - port: 5000
-    targetPort: 5000
   selector:
     app: procesador
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 3000
+---
+# DEPLOYMENT PARA FACTURACIÓN
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: facturacion-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: facturacion
+  template:
+    metadata:
+      labels:
+        app: facturacion
+    spec:
+      containers:
+      - name: facturacion
+        image: mariopadilla/facturacion-node:v1
+        ports:
+        - containerPort: 3000
